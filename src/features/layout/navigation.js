@@ -1,0 +1,48 @@
+import { BarChart3, Bot, Calculator, CalendarClock, FilePlus2, FolderKanban, Headset, Inbox, LayoutDashboard, MessagesSquare, PieChart, RefreshCcw, Users, Wallet } from 'lucide-react'
+
+/**
+ * Sidebar menu. `anyOf` lists permissions; an item shows if the user has at least one.
+ */
+export const NAVIGATION = [
+  {
+    section: 'Overview',
+    items: [
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/tasks', label: 'My tasks', icon: Inbox },
+    ],
+  },
+  {
+    section: 'Loan Origination',
+    items: [
+      { to: '/los/applications', label: 'Applications', icon: FolderKanban,
+        anyOf: ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH'] },
+      { to: '/los/applications/new', label: 'New Application', icon: FilePlus2, anyOf: ['LOS_APPLICATION:CREATE'] },
+    ],
+  },
+  {
+    section: 'Loan Management',
+    items: [
+      { to: '/lms/loans', label: 'Loan accounts', icon: Wallet, anyOf: ['LMS_LOAN:VIEW'] },
+      { to: '/lms/collections/my', label: 'My collection cases', icon: Headset, anyOf: ['LMS_COLLECTION:WORK'] },
+      { to: '/lms/collections', label: 'Collections', icon: Users, anyOf: ['LMS_COLLECTION:MANAGE'], end: true },
+      { to: '/lms/asset-quality', label: 'Asset quality', icon: PieChart, anyOf: ['LMS_PORTFOLIO:VIEW'] },
+      { to: '/lms/nach', label: 'NACH responses', icon: RefreshCcw, anyOf: ['LMS_NACH:RESPONSE'] },
+      { to: '/admin/eod', label: 'End of day', icon: CalendarClock, anyOf: ['BATCH:EOD_RUN'] },
+    ],
+  },
+  {
+    section: 'Reports',
+    items: [{ to: '/reports', label: 'Reports', icon: BarChart3, anyOf: ['REPORT:MIS', 'REPORT:REGULATORY', 'AUDIT:VIEW'] }],
+  },
+  {
+    section: 'Administration',
+    items: [
+      { to: '/admin/ai', label: 'AI settings', icon: Bot, anyOf: ['AI_CONFIG:VIEW'] },
+      { to: '/admin/communication', label: 'Communication', icon: MessagesSquare, anyOf: ['COMMUNICATION:CONFIG'] },
+    ],
+  },
+  {
+    section: 'Tools',
+    items: [{ to: '/tools/emi-calculator', label: 'EMI Calculator', icon: Calculator }],
+  },
+]

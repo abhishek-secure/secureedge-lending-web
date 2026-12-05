@@ -1,0 +1,60 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import EmptyState from './components/ui/EmptyState'
+import ChangePasswordPage from './features/auth/pages/ChangePasswordPage'
+import LoginPage from './features/auth/pages/LoginPage'
+import DashboardPage from './features/dashboard/pages/DashboardPage'
+import AppLayout from './features/layout/AppLayout'
+import RequireAuth from './features/layout/RequireAuth'
+import ApplicationDetailPage from './features/los/applications/pages/ApplicationDetailPage'
+import ApplicationListPage from './features/los/applications/pages/ApplicationListPage'
+import NewApplicationPage from './features/los/applications/pages/NewApplicationPage'
+import EmiCalculatorPage from './features/tools/pages/EmiCalculatorPage'
+import MyTasksPage from './features/tasks/pages/MyTasksPage'
+import LoanListPage from './features/lms/pages/LoanListPage'
+import LoanDetailPage from './features/lms/pages/LoanDetailPage'
+import EodPage from './features/eod/EodPage'
+import NachResponsesPage from './features/lms/pages/NachResponsesPage'
+import AssetQualityPage from './features/lms/pages/AssetQualityPage'
+import CaseListPage from './features/collections/CaseListPage'
+import ReportsPage from './features/reports/ReportsPage'
+import AiSettingsPage from './features/ai/AiSettingsPage'
+import CommunicationSettingsPage from './features/communication/CommunicationSettingsPage'
+import CaseDetailPage from './features/collections/CaseDetailPage'
+
+const LOS_VIEW = ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH']
+
+/**
+ * All routes. Feature folders own their pages; add new modules (LMS, admin) as new route groups.
+ * Permission checks here only hide screens - the API enforces every permission.
+ */
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/change-password" element={<RequireAuth><ChangePasswordPage /></RequireAuth>} />
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+        <Route index element={<DashboardPage />} />
+        <Route path="los/applications" element={<RequireAuth anyOf={LOS_VIEW}><ApplicationListPage /></RequireAuth>} />
+        <Route path="los/applications/new" element={<RequireAuth anyOf={['LOS_APPLICATION:CREATE']}><NewApplicationPage /></RequireAuth>} />
+        <Route path="los/applications/:id" element={<RequireAuth anyOf={LOS_VIEW}><ApplicationDetailPage /></RequireAuth>} />
+        <Route path="tasks" element={<MyTasksPage />} />
+        <Route path="lms/loans" element={<LoanListPage />} />
+        <Route path="lms/loans/:id" element={<LoanDetailPage />} />
+        <Route path="lms/nach" element={<NachResponsesPage />} />
+        <Route path="lms/asset-quality" element={<AssetQualityPage />} />
+        <Route path="lms/collections" element={<CaseListPage mode="all" />} />
+        <Route path="lms/collections/my" element={<CaseListPage mode="mine" />} />
+        <Route path="lms/collections/cases/:id" element={<CaseDetailPage />} />
+        <Route path="admin/eod" element={<EodPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="admin/ai" element={<AiSettingsPage />} />
+        <Route path="admin/communication" element={<CommunicationSettingsPage />} />
+        <Route path="tools/emi-calculator" element={<EmiCalculatorPage />} />
+        <Route path="*" element={<EmptyState title="Page not found" />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+export default App

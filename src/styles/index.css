@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Poppins, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  @apply bg-brand-bg text-brand-ink;
+}
+
+/* Reusable form control look: used by FormField and SelectField. */
+@layer components {
+  .se-input {
+    @apply h-10 w-full rounded-lg border border-brand-border bg-white px-3 text-[13.5px] text-brand-ink outline-none
+      transition placeholder:text-brand-dim focus:border-brand-blue focus:ring-4 focus:ring-brand-blueSoft
+      disabled:cursor-not-allowed disabled:bg-brand-bg;
+  }
+  .se-input-error {
+    @apply border-brand-red focus:border-brand-red focus:ring-brand-redSoft;
+  }
+  .se-table th {
+    @apply whitespace-nowrap px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-wide text-brand-dim;
+  }
+  .se-table td {
+    @apply whitespace-nowrap px-4 py-3 text-[13px] text-brand-ink;
+  }
+}
