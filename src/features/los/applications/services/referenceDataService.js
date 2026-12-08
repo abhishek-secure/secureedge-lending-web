@@ -10,5 +10,7 @@ const cached = (key, loader) => {
 const toOptions = (items) => items.map((i) => ({ code: i.code, label: i.label, id: i.id }))
 
 export const getMaster = (type) => cached(`m:${type}`, () => api.get(`/masters/${type}`).then(toOptions))
+/** Drop a cached master after an admin changes it, so dropdowns load the new list. */
+export const invalidateMaster = (type) => cache.delete(`m:${type}`)
 export const getProducts = () =>
   cached('products', () => api.get('/admin/products').then((list) => list.filter((p) => p.active)))
