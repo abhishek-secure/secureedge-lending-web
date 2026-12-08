@@ -20,6 +20,7 @@ import ReportsPage from './features/reports/ReportsPage'
 import AiSettingsPage from './features/ai/AiSettingsPage'
 import CommunicationSettingsPage from './features/communication/CommunicationSettingsPage'
 import CaseDetailPage from './features/collections/CaseDetailPage'
+import UserListPage from './features/admin/users/pages/UserListPage'
 
 const LOS_VIEW = ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH']
 
@@ -47,6 +48,7 @@ function App() {
         <Route path="lms/collections/cases/:id" element={<CaseDetailPage />} />
         <Route path="admin/eod" element={<EodPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="admin/users" element={<RequireAuth anyOf={['ADMIN_USER:VIEW']}><UserListPage /></RequireAuth>} />
         <Route path="admin/ai" element={<AiSettingsPage />} />
         <Route path="admin/communication" element={<CommunicationSettingsPage />} />
         <Route path="tools/emi-calculator" element={<EmiCalculatorPage />} />

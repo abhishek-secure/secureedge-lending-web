@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Calculator, CalendarClock, FilePlus2, FolderKanban, Headset, Inbox, LayoutDashboard, MessagesSquare, PieChart, RefreshCcw, Users, Wallet } from 'lucide-react'
+import { BarChart3, Bot, Calculator, CalendarClock, FilePlus2, FolderKanban, Headset, Inbox, LayoutDashboard, MessagesSquare, PieChart, RefreshCcw, UserCog, Users, Wallet } from 'lucide-react'
 
 /**
  * Sidebar menu. `anyOf` lists permissions; an item shows if the user has at least one.
@@ -37,6 +37,7 @@ export const NAVIGATION = [
   {
     section: 'Administration',
     items: [
+      { to: '/admin/users', label: 'Users', icon: UserCog, anyOf: ['ADMIN_USER:VIEW'] },
       { to: '/admin/ai', label: 'AI settings', icon: Bot, anyOf: ['AI_CONFIG:VIEW'] },
       { to: '/admin/communication', label: 'Communication', icon: MessagesSquare, anyOf: ['COMMUNICATION:CONFIG'] },
     ],
