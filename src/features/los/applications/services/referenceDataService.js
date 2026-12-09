@@ -1,4 +1,5 @@
 import { api } from '../../../../services/apiClient'
+import { effectiveVersions } from '../../../admin/products/services/productAdminService'
 
 /** Dropdown data. Cached for the browser session because masters change rarely. */
 const cache = new Map()
@@ -12,5 +13,6 @@ const toOptions = (items) => items.map((i) => ({ code: i.code, label: i.label, i
 export const getMaster = (type) => cached(`m:${type}`, () => api.get(`/masters/${type}`).then(toOptions))
 /** Drop a cached master after an admin changes it, so dropdowns load the new list. */
 export const invalidateMaster = (type) => cache.delete(`m:${type}`)
-export const getProducts = () =>
-  cached('products', () => api.get('/admin/products').then((list) => list.filter((p) => p.active)))
+/** Products for the application form: one entry per code, the version in effect today. */
+export const getProducts = () => cached('products', () => api.get('/admin/products').then((list) => effectiveVersions(list)))
+export const invalidateProducts = () => cache.delete('products')

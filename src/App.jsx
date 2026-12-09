@@ -22,6 +22,7 @@ import CommunicationSettingsPage from './features/communication/CommunicationSet
 import CaseDetailPage from './features/collections/CaseDetailPage'
 import UserListPage from './features/admin/users/pages/UserListPage'
 import BranchListPage from './features/admin/branches/pages/BranchListPage'
+import ProductListPage from './features/admin/products/pages/ProductListPage'
 
 const LOS_VIEW = ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH']
 
@@ -51,6 +52,7 @@ function App() {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="admin/users" element={<RequireAuth anyOf={['ADMIN_USER:VIEW']}><UserListPage /></RequireAuth>} />
         <Route path="admin/branches" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW']}><BranchListPage /></RequireAuth>} />
+        <Route path="admin/products" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ProductListPage /></RequireAuth>} />
         <Route path="admin/ai" element={<AiSettingsPage />} />
         <Route path="admin/communication" element={<CommunicationSettingsPage />} />
         <Route path="tools/emi-calculator" element={<EmiCalculatorPage />} />
