@@ -3,7 +3,7 @@ import FormField from '../../../../components/forms/FormField'
 import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Modal from '../../../../components/ui/Modal'
-import { CHECK_LABELS } from '../constants/checks'
+import { checkLabel } from '../constants/checks'
 
 /** Officer accepts or rejects a result that needs review. Remarks are mandatory (audit evidence). */
 function ReviewModal({ open, target, onClose, onDecide }) {
@@ -28,7 +28,7 @@ function ReviewModal({ open, target, onClose, onDecide }) {
   }
 
   return (
-    <Modal open={open} title={`Review: ${CHECK_LABELS[check.checkType].label}`} onClose={onClose} busy={Boolean(busy)}
+    <Modal open={open} title={`Review: ${checkLabel(check.checkType).label}`} onClose={onClose} busy={Boolean(busy)}
       footer={<>
         <Button variant="danger" loading={busy === 'REJECTED'} disabled={remarks.trim().length < 5 || Boolean(busy)} onClick={() => decide('REJECTED')}>Reject result</Button>
         <Button loading={busy === 'ACCEPTED'} disabled={remarks.trim().length < 5 || Boolean(busy)} onClick={() => decide('ACCEPTED')}>Accept result</Button>

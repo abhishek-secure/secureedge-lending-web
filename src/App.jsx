@@ -25,6 +25,7 @@ import BranchListPage from './features/admin/branches/pages/BranchListPage'
 import ProductListPage from './features/admin/products/pages/ProductListPage'
 import PolicyRuleListPage from './features/admin/policyRules/pages/PolicyRuleListPage'
 import AuditTrailPage from './features/admin/audit/pages/AuditTrailPage'
+import ConfigChangesPage from './features/admin/configChanges/pages/ConfigChangesPage'
 import CustomerSearchPage from './features/customers/pages/CustomerSearchPage'
 import CustomerDetailPage from './features/customers/pages/CustomerDetailPage'
 
@@ -52,7 +53,7 @@ function App() {
         <Route path="lms/nach" element={<NachResponsesPage />} />
         <Route path="lms/asset-quality" element={<AssetQualityPage />} />
         <Route path="lms/collections" element={<CaseListPage mode="all" />} />
-        <Route path="lms/collections/my" element={<CaseListPage mode="mine                                                                                                            " />} />
+        <Route path="lms/collections/my" element={<CaseListPage mode="mine" />} />
         <Route path="lms/collections/cases/:id" element={<CaseDetailPage />} />
         <Route path="admin/eod" element={<EodPage />} />
         <Route path="reports" element={<ReportsPage />} />
@@ -60,6 +61,7 @@ function App() {
         <Route path="admin/branches" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW']}><BranchListPage /></RequireAuth>} />
         <Route path="admin/products" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ProductListPage /></RequireAuth>} />
         <Route path="admin/policy-rules" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><PolicyRuleListPage /></RequireAuth>} />
+        <Route path="admin/config-changes" element={<RequireAuth anyOf={['ADMIN_CONFIG:VIEW']}><ConfigChangesPage /></RequireAuth>} />
         <Route path="admin/audit" element={<RequireAuth anyOf={['AUDIT:VIEW']}><AuditTrailPage /></RequireAuth>} />
         <Route path="admin/ai" element={<AiSettingsPage />} />
         <Route path="admin/communication" element={<CommunicationSettingsPage />} />

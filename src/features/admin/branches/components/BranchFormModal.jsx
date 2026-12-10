@@ -3,6 +3,7 @@ import FormField from '../../../../components/forms/FormField'
 import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Modal from '../../../../components/ui/Modal'
+import IfscField from '../../../los/kyc/components/IfscField'
 import { ALLOWED_PARENT_TYPES, BRANCH_TYPES, createBranch, typeLabel, updateBranch } from '../services/branchAdminService'
 
 const STATUSES = [{ code: 'true', label: 'Active' }, { code: 'false', label: 'Inactive (hidden from branch lists)' }]
@@ -91,8 +92,8 @@ function BranchFormModal({ branch, branches, onClose, onSaved }) {
             <FormField label="Parent" name="parentCode" value="None (top of the hierarchy)" disabled readOnly />
           )}
 
-          <FormField label="IFSC" name="ifsc" value={form.ifsc} maxLength={11} onChange={set('ifsc', (v) => v.toUpperCase())}
-            error={fieldErrors.ifsc} hint="Optional, e.g. SBIN0001234" />
+          <IfscField value={form.ifsc} onChange={(ifsc) => setForm((f) => ({ ...f, ifsc }))} error={fieldErrors.ifsc}
+            hint="Optional. Must be in the IFSC master, e.g. SEDG0000101" />
           {isEdit && (
             <FormField label="Status" name="active" as="select" required options={STATUSES} value={form.active}
               onChange={set('active')} error={fieldErrors.active} placeholder="Select status"

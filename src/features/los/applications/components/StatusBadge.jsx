@@ -1,3 +1,4 @@
+import { humanize } from '../../../../services/format'
 import { STATUS_META } from '../constants/statuses'
 
 const TONES = {
@@ -10,7 +11,7 @@ const TONES = {
 }
 
 function StatusBadge({ status }) {
-  const meta = STATUS_META[status] ?? { label: status, tone: 'gray' }
+  const meta = STATUS_META[status] ?? { label: humanize(status), tone: 'gray' }
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${TONES[meta.tone]}`}>
       {meta.label}

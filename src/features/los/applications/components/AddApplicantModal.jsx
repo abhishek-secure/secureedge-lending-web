@@ -4,8 +4,9 @@ import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Modal from '../../../../components/ui/Modal'
 import { addApplicant } from '../services/applicationService'
+import AddressFields from './AddressFields'
 import PersonFields from './PersonFields'
-import { EMPTY_PERSON, toPersonPayload } from './personForm'
+import { addressErrors, EMPTY_PERSON, toPersonPayload } from './personForm'
 
 const ROLES = [{ code: 'CO_APPLICANT', label: 'Co-applicant' }, { code: 'GUARANTOR', label: 'Guarantor' }]
 
@@ -16,14 +17,19 @@ function AddApplicantModal({ open, applicationId, onClose, onAdded, relationship
   const [person, setPerson] = useState(EMPTY_PERSON)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [localErrors, setLocalErrors] = useState({})
 
   const close = () => {
-    setPerson(EMPTY_PERSON); setRelationship(''); setError(null)
+    setPerson(EMPTY_PERSON); setRelationship(''); setError(null); setLocalErrors({})
     onClose()
   }
 
   const save = async () => {
-    setBusy(true); setError(null)
+    setError(null)
+    const addrErrors = addressErrors(person, 'person', false)
+    setLocalErrors(addrErrors)
+    if (Object.keys(addrErrors).length) return
+    setBusy(true)
     try {
       await addApplicant(applicationId, { role, relationship, incomeConsidered, person: toPersonPayload(person) })
       onAdded()
@@ -35,7 +41,7 @@ function AddApplicantModal({ open, applicationId, onClose, onAdded, relationship
     }
   }
 
-  const fieldErrors = error?.fieldErrors?.() ?? {}
+  const fieldErrors = { ...(error?.fieldErrors?.() ?? {}), ...localErrors }
   return (
     <Modal open={open} title="Add co-applicant / guarantor" onClose={close} busy={busy} width="max-w-3xl"
       footer={<><Button variant="secondary" onClick={close} disabled={busy}>Cancel</Button><Button loading={busy} onClick={save}>Add person</Button></>}>
@@ -49,6 +55,9 @@ function AddApplicantModal({ open, applicationId, onClose, onAdded, relationship
         </label>
       </div>
       <PersonFields value={person} onChange={setPerson} errors={fieldErrors} prefix="person" employmentTypes={employmentTypes} />
+      <h3 className="mb-1 mt-5 text-[13px] font-semibold text-brand-slate">Current address <span className="font-normal text-brand-dim">(optional)</span></h3>
+      <p className="mb-3 text-[12px] text-brand-dim">If given, it is saved as this person&apos;s current address.</p>
+      <AddressFields value={person.address} onChange={(address) => { setPerson({ ...person, address }); setLocalErrors({}) }} errors={fieldErrors} prefix="person.address" />
       <div className="mt-4"><Alert error={error && !error.errors.length ? error : null} /></div>
     </Modal>
   )

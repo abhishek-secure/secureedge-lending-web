@@ -10,6 +10,10 @@ export const acceptKfs = (id, otp) => api.post(`${base(id)}/kfs/accept`, { otp }
 export const regenerateDocs = (id) => api.post(`${base(id)}/documentation/generate`)
 export const initiateEsign = (id) => api.post(`${base(id)}/esign/initiate`)
 export const registerMandate = (id, body) => api.post(`${base(id)}/mandate`, body)
+/** Customer's language for documents and SMS: { language: 'en' | 'hi', explicit, updatedAt, remarks }. */
+export const getLanguage = (id) => api.get(`${base(id)}/language`)
+/** Allowed until the KFS is accepted; an un-accepted KFS is regenerated in the new language. */
+export const setLanguage = (id, language, remarks) => api.put(`${base(id)}/language`, { language, remarks: remarks || null })
 export const downloadDoc = (id, docId, name) => api.download(`${base(id)}/documents/${docId}/download`, name)
 
 /** Mock eSign provider only: plays the ASP's signed callback (dev/local). */

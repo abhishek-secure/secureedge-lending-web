@@ -9,7 +9,7 @@ import Modal from '../../../../components/ui/Modal'
 import { useAsync } from '../../../../hooks/useAsync'
 import { formatDateTime, humanize } from '../../../../services/format'
 import { getMaster } from '../../applications/services/referenceDataService'
-import { CHECK_LABELS, NEEDS_BANK, STATE_META } from '../constants/checks'
+import { checkLabel, NEEDS_BANK, OWN_FLOW, stateMeta } from '../constants/checks'
 import { completeKyc, decideCheck, getKyc, rejectAtKyc, runCheck } from '../services/kycService'
 import BankDetailsModal from './BankDetailsModal'
 import ReviewModal from './ReviewModal'
@@ -74,7 +74,7 @@ function KycPanel({ applicationId, onStageChange }) {
           <h3 className="mb-3 text-[13.5px] font-semibold">{a.name} <span className="font-normal text-brand-dim">· {humanize(a.role)}</span></h3>
           <ul className="space-y-2">
             {a.checks.map((c) => {
-              const meta = STATE_META[c.state]
+              const meta = stateMeta(c.state)
               const l = c.latest
               const key = `${a.applicantId}-${c.checkType}`
               return (
@@ -82,7 +82,7 @@ function KycPanel({ applicationId, onStageChange }) {
                   data-testid={`kyc-${a.role}-${c.checkType}`}>
                   <div className="min-w-[210px] flex-1">
                     <p className="text-[13px] font-semibold">
-                      {CHECK_LABELS[c.checkType].label}
+                      {checkLabel(c.checkType).label}
                       <span className={`ml-2 rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${c.required ? 'bg-brand-blueSoft text-brand-blue' : 'bg-brand-bg text-brand-dim'}`}>
                         {c.required ? 'Required' : 'Optional'}
                       </span>
@@ -95,7 +95,7 @@ function KycPanel({ applicationId, onStageChange }) {
                         {l.message && <> · {l.message}</>}
                         <> · {l.runBy ? 'manual' : 'automatic'} {formatDateTime(l.at)}{c.attempts > 1 && ` · attempt ${c.attempts}`}</>
                         {l.decision && <> · <b>{humanize(l.decision)}</b> by {l.decidedByName}: “{l.decisionRemarks}”</>}
-                      </> : CHECK_LABELS[c.checkType].hint}
+                      </> : checkLabel(c.checkType).hint}
                     </p>
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${meta.cls}`}>{meta.label}</span>
@@ -103,7 +103,10 @@ function KycPanel({ applicationId, onStageChange }) {
                     {actions.canDecide && l?.overridable && (
                       <Button size="sm" variant="blue" onClick={() => setReviewTarget({ applicant: a, check: c })}>Review</Button>
                     )}
-                    {actions.canRun && c.state !== 'PASSED' && (
+                    {actions.canRun && c.state !== 'PASSED' && OWN_FLOW.has(c.checkType) && (
+                      <span className="text-[11.5px] text-brand-dim">Own flow, coming soon</span>
+                    )}
+                    {actions.canRun && c.state !== 'PASSED' && !OWN_FLOW.has(c.checkType) && (
                       <Button size="sm" variant="secondary" icon={l ? RotateCw : Play} loading={running === key} onClick={() => run(a, c)}>
                         {l ? 'Re-run' : 'Run'}
                       </Button>

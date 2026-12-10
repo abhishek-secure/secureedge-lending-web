@@ -3,6 +3,7 @@ import FormField from '../../../../components/forms/FormField'
 import Alert from '../../../../components/ui/Alert'
 import Button from '../../../../components/ui/Button'
 import Modal from '../../../../components/ui/Modal'
+import IfscField from './IfscField'
 
 /** Collects account number + IFSC for penny drop (or IFSC only for an IFSC lookup). */
 function BankDetailsModal({ open, checkType, applicantName, onClose, onSubmit }) {
@@ -39,8 +40,7 @@ function BankDetailsModal({ open, checkType, applicantName, onClose, onSubmit })
             value={form.accountNumber} onChange={(e) => setForm({ ...form, accountNumber: e.target.value.replace(/\D/g, '') })}
             error={fe.accountNumber} hint="Stored encrypted; shown masked" />
         )}
-        <FormField label="IFSC" name="ifsc" required maxLength={11} placeholder="SBIN0001234" value={form.ifsc}
-          onChange={(e) => setForm({ ...form, ifsc: e.target.value.toUpperCase() })} error={fe.ifsc} />
+        <IfscField required value={form.ifsc} onChange={(ifsc) => setForm({ ...form, ifsc })} error={fe.ifsc} />
         {error && !error.errors.length && <Alert error={error} />}
       </div>
     </Modal>

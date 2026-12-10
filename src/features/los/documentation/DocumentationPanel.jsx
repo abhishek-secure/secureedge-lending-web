@@ -1,18 +1,73 @@
-import { Download, FileSignature, KeyRound, Landmark, ScrollText } from 'lucide-react'
+import { Download, FileSignature, KeyRound, Landmark, Languages, ScrollText } from 'lucide-react'
 import { useState } from 'react'
 import FormField from '../../../components/forms/FormField'
 import Alert from '../../../components/ui/Alert'
 import Button from '../../../components/ui/Button'
 import Card from '../../../components/ui/Card'
 import Loader from '../../../components/ui/Loader'
+import { useAuth } from '../../../context/AuthContext'
 import { useAsync } from '../../../hooks/useAsync'
 import { formatDateTime, formatInr, humanize } from '../../../services/format'
-import { acceptKfs, downloadDoc, getDocumentation, initiateEsign, markKfsShown, registerMandate, regenerateDocs,
+import { acceptKfs, downloadDoc, getDocumentation, getLanguage, setLanguage, initiateEsign, markKfsShown, registerMandate, regenerateDocs,
   sendKfsOtp, simulateEsign } from './docService'
 
 const MANDATE_LABELS = { ENACH: 'e-NACH', UPI_AUTOPAY: 'UPI AutoPay' }
-const DOC_LABELS = { SANCTION_LETTER: 'Sanction letter', KFS: 'Key Fact Statement', LOAN_AGREEMENT: 'Loan agreement',
-  SIGNED_AGREEMENT: 'Signed loan agreement' }
+const DOC_LABELS = { SANCTION_LETTER: 'Sanction letter', KFS: 'Key Fact Statement', KFS_LOCAL: 'Key Fact Statement (Hindi)',
+  LOAN_AGREEMENT: 'Loan agreement', DP_NOTE: 'DP note', SCHEDULE_OF_CHARGES: 'Schedule of charges', SIGNED_AGREEMENT: 'Signed loan agreement' }
+const LANGUAGES = [{ code: 'en', label: 'English' }, { code: 'hi', label: 'Hindi (हिन्दी)' }]
+const languageLabel = (code) => LANGUAGES.find((l) => l.code === code)?.label ?? code
+
+/**
+ * Customer's language for the KFS and SMS. Can change until the KFS is accepted; the server then
+ * regenerates the un-accepted KFS (English + Hindi copy), so the documents are reloaded.
+ */
+function LanguageSection({ applicationId, locked, onChanged }) {
+  const { can } = useAuth()
+  const lang = useAsync(() => getLanguage(applicationId), [applicationId])
+  const [choice, setChoice] = useState('')
+  const [remarks, setRemarks] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [saved, setSaved] = useState(null)
+
+  if (lang.loading && !lang.data) return null
+  if (lang.error) return <section className="border-t border-brand-border px-5 py-3"><Alert error={lang.error} /></section>
+  const current = lang.data.language
+  const editable = !locked && can('LOS_LANGUAGE:SET')
+  const picked = choice || current
+
+  const save = async () => {
+    setBusy(true); setError(null); setSaved(null)
+    try {
+      const r = await setLanguage(applicationId, picked, remarks.trim())
+      lang.setData(r); setChoice(''); setRemarks('')
+      setSaved(r.regenerated ? 'Language saved. The KFS was regenerated in the new language.' : 'Language saved.')
+      onChanged()
+    } catch (e) { setError(e) } finally { setBusy(false) }
+  }
+
+  return (
+    <section className="border-t border-brand-border px-5 py-4 text-[12.5px]" data-testid="language">
+      <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate"><Languages size={15} />Customer&apos;s language</h3>
+      <p className="mb-2">KFS and SMS in <b>{languageLabel(current)}</b>
+        {!lang.data.explicit && <span className="text-brand-dim"> (default, not chosen yet)</span>}
+        {lang.data.explicit && lang.data.updatedAt && <span className="text-brand-dim"> · set {formatDateTime(lang.data.updatedAt)}</span>}
+        {lang.data.remarks && <span className="text-brand-dim"> · {lang.data.remarks}</span>}</p>
+      {locked && <p className="text-brand-dim">Locked: the customer has accepted the KFS.</p>}
+      {editable && (
+        <div className="flex flex-wrap items-end gap-2">
+          <FormField label="Language" name="language" as="select" options={LANGUAGES} placeholder="Select language" value={picked}
+            onChange={(e) => setChoice(e.target.value)} />
+          <FormField label="Remarks" name="languageRemarks" maxLength={200} placeholder="Optional, e.g. customer reads Hindi"
+            value={remarks} onChange={(e) => setRemarks(e.target.value)} className="min-w-[240px] flex-1" />
+          <Button size="sm" loading={busy} disabled={picked === current && lang.data.explicit} onClick={save}>Save language</Button>
+        </div>
+      )}
+      {saved && <div className="mt-2"><Alert tone="success">{saved}</Alert></div>}
+      {error && <div className="mt-2"><Alert error={error} /></div>}
+    </section>
+  )
+}
 
 /**
  * LOS stage 7: KFS shown → OTP acceptance (time / IP / device) → eSign of the agreement → mandate.
@@ -50,6 +105,7 @@ function DocumentationPanel({ applicationId, onStageChange }) {
               <div key={l} className="rounded-lg bg-brand-bg px-3 py-2.5"><p className="text-[11.5px] text-brand-dim">{l}</p><p className="text-[16px] font-bold">{v}</p></div>
             ))}
           </section>
+          <LanguageSection applicationId={applicationId} locked={Boolean(k.acceptedAt)} onChanged={doc.reload} />
           <section className="border-t border-brand-border px-5 py-3">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px]">
               {d.documents.map((x) => (
@@ -70,6 +126,7 @@ function DocumentationPanel({ applicationId, onStageChange }) {
                   {k.shownAt ? <span className="text-brand-green">Shown {formatDateTime(k.shownAt)}</span> : (
                     <Button size="sm" variant="secondary" loading={busy === 'shown'} onClick={() => act('shown', async () => {
                       await downloadDoc(applicationId, k.kfsDocId, 'KFS.pdf').catch(() => {})
+                      if (k.kfsLocalDocId) await downloadDoc(applicationId, k.kfsLocalDocId, 'KFS-Hindi.pdf').catch(() => {})
                       return markKfsShown(applicationId)
                     })}>Open KFS for the customer</Button>)}
                 </p>

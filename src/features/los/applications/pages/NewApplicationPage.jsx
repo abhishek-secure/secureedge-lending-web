@@ -10,8 +10,9 @@ import PageHeader from '../../../../components/ui/PageHeader'
 import { useAuth } from '../../../../context/AuthContext'
 import { useAsync } from '../../../../hooks/useAsync'
 import { formatInr } from '../../../../services/format'
+import AddressFields from '../components/AddressFields'
 import PersonFields from '../components/PersonFields'
-import { EMPTY_PERSON, toPersonPayload } from '../components/personForm'
+import { addressErrors, EMPTY_PERSON, toPersonPayload } from '../components/personForm'
 import { calculateEmi, createApplication } from '../services/applicationService'
 import { getMaster, getProducts } from '../services/referenceDataService'
 
@@ -27,6 +28,7 @@ function NewApplicationPage() {
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
   const [emi, setEmi] = useState(null)
+  const [localErrors, setLocalErrors] = useState({})
 
   const [products, branches, purposes, employmentTypes] = refs.data ?? [[], [], [], []]
   const product = useMemo(() => products.find((p) => p.code === loan.productCode), [products, loan.productCode])
@@ -51,11 +53,19 @@ function NewApplicationPage() {
   }, [product, loan.requestedAmount, loan.tenureMonths])
 
   const set = (k) => (e) => setLoan({ ...loan, [k]: e.target.value })
-  const fieldErrors = error?.fieldErrors?.() ?? {}
+  const fieldErrors = { ...(error?.fieldErrors?.() ?? {}), ...localErrors }
 
   const save = async (e) => {
     e.preventDefault()
-    setBusy(true); setError(null)
+    setError(null)
+    // The current address is needed before submission (LOS-114): ask for it now, not at submit time.
+    const addrErrors = addressErrors(person, 'primaryApplicant', true)
+    setLocalErrors(addrErrors)
+    if (Object.keys(addrErrors).length) {
+      document.getElementById('f-primaryApplicant-address-line1')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    setBusy(true)
     try {
       const created = await createApplication({
         ...loan,
@@ -83,7 +93,7 @@ function NewApplicationPage() {
       <div className="space-y-5">
         {refs.error && <Alert error={refs.error} />}
         {error && !error.errors.length && <Alert error={error} />}
-        {error?.errors?.length > 0 && <Alert>Please correct the highlighted fields.</Alert>}
+        {(error?.errors?.length > 0 || Object.keys(localErrors).length > 0) && <Alert>Please correct the highlighted fields.</Alert>}
 
         <Card title="Loan details">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,6 +120,14 @@ function NewApplicationPage() {
 
         <Card title="Primary applicant">
           <PersonFields value={person} onChange={setPerson} errors={fieldErrors} prefix="primaryApplicant" employmentTypes={employmentTypes} />
+        </Card>
+
+        <Card title="Current address of the primary applicant">
+          <p className="mb-4 text-[12.5px] text-brand-dim">
+            Required before the application can be submitted. Saved as the customer&apos;s current address (used for letters and field visits).
+          </p>
+          <AddressFields value={person.address} onChange={(address) => { setPerson({ ...person, address }); setLocalErrors({}) }} errors={fieldErrors}
+            prefix="primaryApplicant.address" required checkArea />
         </Card>
       </div>
     </form>
