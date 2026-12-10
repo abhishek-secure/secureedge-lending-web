@@ -25,7 +25,12 @@ import BranchListPage from './features/admin/branches/pages/BranchListPage'
 import ProductListPage from './features/admin/products/pages/ProductListPage'
 import PolicyRuleListPage from './features/admin/policyRules/pages/PolicyRuleListPage'
 import AuditTrailPage from './features/admin/audit/pages/AuditTrailPage'
+import ChargeTypesPage from './features/admin/charges/pages/ChargeTypesPage'
+import ChecklistPage from './features/admin/checklist/pages/ChecklistPage'
+import ScorecardPage from './features/admin/scorecards/pages/ScorecardPage'
+import LegalClausesPage from './features/admin/legal/pages/LegalClausesPage'
 import ConfigChangesPage from './features/admin/configChanges/pages/ConfigChangesPage'
+import DelegationMatrixPage from './features/admin/delegation/pages/DelegationMatrixPage'
 import CustomerSearchPage from './features/customers/pages/CustomerSearchPage'
 import CustomerDetailPage from './features/customers/pages/CustomerDetailPage'
 
@@ -61,6 +66,11 @@ function App() {
         <Route path="admin/branches" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW']}><BranchListPage /></RequireAuth>} />
         <Route path="admin/products" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ProductListPage /></RequireAuth>} />
         <Route path="admin/policy-rules" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><PolicyRuleListPage /></RequireAuth>} />
+        <Route path="admin/document-checklist" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ChecklistPage /></RequireAuth>} />
+        <Route path="admin/charge-types" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ChargeTypesPage /></RequireAuth>} />
+        <Route path="admin/scorecards" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><ScorecardPage /></RequireAuth>} />
+        <Route path="admin/legal-clauses" element={<RequireAuth anyOf={['ADMIN_LEGAL:VIEW']}><LegalClausesPage /></RequireAuth>} />
+        <Route path="admin/delegation-matrix" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><DelegationMatrixPage /></RequireAuth>} />
         <Route path="admin/config-changes" element={<RequireAuth anyOf={['ADMIN_CONFIG:VIEW']}><ConfigChangesPage /></RequireAuth>} />
         <Route path="admin/audit" element={<RequireAuth anyOf={['AUDIT:VIEW']}><AuditTrailPage /></RequireAuth>} />
         <Route path="admin/ai" element={<AiSettingsPage />} />

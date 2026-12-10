@@ -110,7 +110,7 @@ export const api = {
   post: (url, body, config) => client.post(url, body, config).then((r) => r.data.data),
   put: (url, body) => client.put(url, body).then((r) => r.data.data),
   patch: (url, body) => client.patch(url, body).then((r) => r.data.data),
-  delete: (url) => client.delete(url).then((r) => r.data.data),
+  delete: (url, params) => client.delete(url, { params }).then((r) => r.data.data),
 }
 
 export default client
