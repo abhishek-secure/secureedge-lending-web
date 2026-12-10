@@ -1,4 +1,4 @@
-import { FileCheck2, Route, Timer } from 'lucide-react'
+import { FileCheck2, Plus, Route, Timer } from 'lucide-react'
 import { useState } from 'react'
 import FormField from '../../components/forms/FormField'
 import Alert from '../../components/ui/Alert'
@@ -9,6 +9,7 @@ import PageHeader from '../../components/ui/PageHeader'
 import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { humanize } from '../../services/format'
+import AddJourneyStepModal from './AddJourneyStepModal'
 import { approveScript, channelLabel, journeys, rejectScript, scripts, submitScript, updateCap, updateStep } from './communicationService'
 
 const when = (s) => {
@@ -28,6 +29,7 @@ function CommunicationSettingsPage() {
   const [notice, setNotice] = useState(null)
   const [error, setError] = useState(null)
   const [edit, setEdit] = useState(null)
+  const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState({ code: 'OVERDUE_CALL', language: 'en', purpose: 'RECOVERY', body: '{disclosure} ' })
   if (cfg.loading && !cfg.data) return <Loader />
   if (cfg.error) return <Alert error={cfg.error} />
@@ -42,7 +44,8 @@ function CommunicationSettingsPage() {
       {notice && <div className="mb-3"><Alert tone="success">{notice}</Alert></div>}
       {error && <div className="mb-3"><Alert error={error} /></div>}
 
-      <Card className="mb-4" title={<span className="flex items-center gap-2"><Route size={17} />Journey steps</span>} bodyClassName="p-0">
+      <Card className="mb-4" title={<span className="flex items-center gap-2"><Route size={17} />Journey steps</span>} bodyClassName="p-0"
+        actions={editable && <Button size="sm" icon={Plus} onClick={() => { setNotice(null); setError(null); setAdding(true) }}>Add step</Button>}>
         <div className="overflow-x-auto">
           <table className="se-table w-full text-[12.5px]" data-testid="journey-steps">
             <thead className="bg-brand-bg/60"><tr><th>When</th><th>Channel</th><th>Template / script</th>
@@ -135,6 +138,10 @@ function CommunicationSettingsPage() {
           )}
         </Card>
       </div>
+      {adding && (
+        <AddJourneyStepModal config={cfg.data} scripts={scr.data ?? []} onClose={() => setAdding(false)}
+          onSaved={async (msg) => { setAdding(false); cfg.setData(await journeys()); setNotice(msg) }} />
+      )}
     </>
   )
 }

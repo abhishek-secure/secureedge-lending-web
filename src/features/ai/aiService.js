@@ -7,5 +7,5 @@ export const requestAiChange = (code, change, reason) => api.post(`/admin/ai/fea
 export const approveAiChange = (id) => api.post(`/admin/ai/changes/${id}/approve`)
 export const setKillSwitch = (on, reason) => api.post('/admin/ai/kill-switch', { on, reason })
 export const aiMonitoring = () => api.get('/admin/ai/monitoring')
-export const aiResults = (entityType, entityId) => api.get('/ai/inferences', { params: { entityType, entityId } })
+export const aiResults = (entityType, entityId) => api.get('/ai/inferences', { entityType, entityId })
 export const aiFeedback = (id, body) => api.post(`/ai/inferences/${id}/feedback`, body)

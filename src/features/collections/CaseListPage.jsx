@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import FormField from '../../components/forms/FormField'
 import Alert from '../../components/ui/Alert'
@@ -5,13 +6,17 @@ import Card from '../../components/ui/Card'
 import EmptyState from '../../components/ui/EmptyState'
 import Loader from '../../components/ui/Loader'
 import PageHeader from '../../components/ui/PageHeader'
+import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { formatDate } from '../../services/format'
 import { allCases, myCases } from './collectionService'
+import SendRemindersButton from './SendRemindersButton'
 
 /** Agent: my allocated cases. Manager (mode="all"): every case in scope with filters. */
 function CaseListPage({ mode = 'mine' }) {
   const [params, setParams] = useSearchParams()
+  const { can } = useAuth()
+  const [notice, setNotice] = useState(null)
   const bucket = params.get('bucket') ?? ''
   const status = params.get('status') ?? 'OPEN'
   const { data, error, loading } = useAsync(() => (mode === 'mine' ? myCases()
@@ -20,7 +25,9 @@ function CaseListPage({ mode = 'mine' }) {
   return (
     <>
       <PageHeader title={mode === 'mine' ? 'My collection cases' : 'Collections'}
-        subtitle={mode === 'mine' ? 'Cases allocated to you - calls and visits only 08:00-19:00 IST' : 'All cases in your branches'} />
+        subtitle={mode === 'mine' ? 'Cases allocated to you - calls and visits only 08:00-19:00 IST' : 'All cases in your branches'}
+        actions={mode !== 'mine' && can('LMS_COLLECTION:MANAGE') && <SendRemindersButton onResult={setNotice} />} />
+      {notice && <div className="mb-4"><Alert tone="success">{notice}</Alert></div>}
       <Card bodyClassName="p-0">
         {mode !== 'mine' && (
           <div className="grid gap-3 border-b border-brand-border p-4 sm:grid-cols-4">

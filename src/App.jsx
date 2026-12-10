@@ -23,6 +23,10 @@ import CaseDetailPage from './features/collections/CaseDetailPage'
 import UserListPage from './features/admin/users/pages/UserListPage'
 import BranchListPage from './features/admin/branches/pages/BranchListPage'
 import ProductListPage from './features/admin/products/pages/ProductListPage'
+import PolicyRuleListPage from './features/admin/policyRules/pages/PolicyRuleListPage'
+import AuditTrailPage from './features/admin/audit/pages/AuditTrailPage'
+import CustomerSearchPage from './features/customers/pages/CustomerSearchPage'
+import CustomerDetailPage from './features/customers/pages/CustomerDetailPage'
 
 const LOS_VIEW = ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH']
 
@@ -40,19 +44,23 @@ function App() {
         <Route path="los/applications" element={<RequireAuth anyOf={LOS_VIEW}><ApplicationListPage /></RequireAuth>} />
         <Route path="los/applications/new" element={<RequireAuth anyOf={['LOS_APPLICATION:CREATE']}><NewApplicationPage /></RequireAuth>} />
         <Route path="los/applications/:id" element={<RequireAuth anyOf={LOS_VIEW}><ApplicationDetailPage /></RequireAuth>} />
+        <Route path="customers" element={<RequireAuth anyOf={['CUSTOMER:VIEW']}><CustomerSearchPage /></RequireAuth>} />
+        <Route path="customers/:id" element={<RequireAuth anyOf={['CUSTOMER:VIEW']}><CustomerDetailPage /></RequireAuth>} />
         <Route path="tasks" element={<MyTasksPage />} />
         <Route path="lms/loans" element={<LoanListPage />} />
         <Route path="lms/loans/:id" element={<LoanDetailPage />} />
         <Route path="lms/nach" element={<NachResponsesPage />} />
         <Route path="lms/asset-quality" element={<AssetQualityPage />} />
         <Route path="lms/collections" element={<CaseListPage mode="all" />} />
-        <Route path="lms/collections/my" element={<CaseListPage mode="mine" />} />
+        <Route path="lms/collections/my" element={<CaseListPage mode="mine                                                                                                            " />} />
         <Route path="lms/collections/cases/:id" element={<CaseDetailPage />} />
         <Route path="admin/eod" element={<EodPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="admin/users" element={<RequireAuth anyOf={['ADMIN_USER:VIEW']}><UserListPage /></RequireAuth>} />
         <Route path="admin/branches" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW']}><BranchListPage /></RequireAuth>} />
         <Route path="admin/products" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ProductListPage /></RequireAuth>} />
+        <Route path="admin/policy-rules" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><PolicyRuleListPage /></RequireAuth>} />
+        <Route path="admin/audit" element={<RequireAuth anyOf={['AUDIT:VIEW']}><AuditTrailPage /></RequireAuth>} />
         <Route path="admin/ai" element={<AiSettingsPage />} />
         <Route path="admin/communication" element={<CommunicationSettingsPage />} />
         <Route path="tools/emi-calculator" element={<EmiCalculatorPage />} />

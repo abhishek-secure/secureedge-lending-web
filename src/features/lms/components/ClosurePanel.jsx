@@ -7,13 +7,53 @@ import Card from '../../../components/ui/Card'
 import Loader from '../../../components/ui/Loader'
 import { useAuth } from '../../../context/AuthContext'
 import { useAsync } from '../../../hooks/useAsync'
-import { formatDate, formatInr, humanize } from '../../../services/format'
-import { documentsReleased, downloadNoc, getClosure, newKey, refundExcess } from '../lmsService'
+import { formatDate, formatDateTime, formatInr, humanize } from '../../../services/format'
+import { documentsReleased, downloadNoc, getClosure, listRefunds, newKey, refundExcess } from '../lmsService'
+
+const REFUND_STATUS = {
+  INITIATED: ['In progress', 'bg-brand-amberSoft text-brand-orange'],
+  SUCCESS: ['Paid', 'bg-brand-greenSoft text-brand-green'],
+  FAILED: ['Failed', 'bg-brand-redSoft text-brand-redDark'],
+}
+
+/** Refund payouts of the loan (sent to CBS in the background), newest first. */
+function RefundHistory({ refunds }) {
+  if (refunds.loading && !refunds.data) return <Loader />
+  if (refunds.error) return <Alert error={refunds.error} />
+  if (!refunds.data?.length) return null
+  return (
+    <div className="pt-2">
+      <p className="mb-1.5 font-semibold">Refunds</p>
+      <div className="overflow-x-auto rounded-lg border border-brand-border">
+        <table className="se-table w-full" data-testid="refunds">
+          <thead className="bg-brand-bg/60">
+            <tr><th className="!text-right">Amount</th><th>Status</th><th>UTR</th><th>Requested</th><th>Completed</th></tr>
+          </thead>
+          <tbody className="divide-y divide-brand-border">
+            {refunds.data.map((r) => {
+              const [label, cls] = REFUND_STATUS[r.status] ?? [humanize(r.status), 'bg-brand-bg text-brand-slate']
+              return (
+                <tr key={r.id}>
+                  <td className="text-right font-semibold">{formatInr(r.amount)}</td>
+                  <td><span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${cls}`}>{label}</span></td>
+                  <td className="font-mono">{r.utr ?? '—'}</td>
+                  <td>{formatDateTime(r.requested_at)}</td>
+                  <td>{formatDateTime(r.completed_at)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
 
 /** Closure, NOC and the 30-day document-release obligation (RBI 2023). */
 function ClosurePanel({ loanId }) {
   const { can } = useAuth()
   const c = useAsync(() => getClosure(loanId), [loanId])
+  const refunds = useAsync(() => listRefunds(loanId), [loanId])
   const [remarks, setRemarks] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -37,7 +77,7 @@ function ClosurePanel({ loanId }) {
                   const fresh = await getClosure(loanId)
                   if (Number(fresh.excess_refund) === 0) { c.setData(fresh); break }
                 }
-              } catch (e) { setError(e) } finally { setBusy(false) }
+              } catch (e) { setError(e) } finally { setBusy(false); refunds.reload() }
             }}>Refund {formatInr(d.excess_refund)}</Button>)}
         </div>
         <p>Original documents: {d.documents_released_on
@@ -53,6 +93,7 @@ function ClosurePanel({ loanId }) {
             }}>Mark documents released</Button>
           </div>
         )}
+        <RefundHistory refunds={refunds} />
         {error && <Alert error={error} />}
       </div>
     </Card>

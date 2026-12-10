@@ -9,6 +9,7 @@ export const resolvePause = (loanId, pauseId, resolution) =>
 export const dispatchMessages = () => api.post('/communication/dispatch')
 
 export const journeys = () => api.get('/admin/communication/journeys')
+export const addStep = (step) => api.post('/admin/communication/journeys/steps', step)
 export const updateStep = (id, change) => api.patch(`/admin/communication/journeys/steps/${id}`, change)
 export const updateCap = (channel, perDay, perWeek) => api.put(`/admin/communication/frequency-caps/${channel}`, { perDay, perWeek })
 export const scripts = () => api.get('/admin/communication/scripts')

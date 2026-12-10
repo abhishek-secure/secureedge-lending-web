@@ -3,7 +3,7 @@ import { api } from '../../services/apiClient'
 /** LMS APIs (Blueprint 9.3). Disbursals and receipts carry an Idempotency-Key (rule 7.4.8). */
 const base = '/lms/loan-accounts'
 
-export const searchLoans = (params) => api.get(base, { params })
+export const searchLoans = (params) => api.get(base, params)
 export const getLoan = (id) => api.get(`${base}/${id}`)
 export const getSchedule = (id) => api.get(`${base}/${id}/schedule`)
 export const getLedger = (id) => api.get(`${base}/${id}/ledger`)
@@ -35,4 +35,6 @@ export const npaActions = (id) => api.get(`${base}/${id}/npa-actions`)
 export const requestNpaAction = (id, body) => api.post(`${base}/${id}/npa-actions`, body)
 export const approveNpaAction = (id, rid) => api.post(`${base}/${id}/npa-actions/${rid}/approve`)
 export const refundExcess = (id, key) => api.post(`${base}/${id}/refunds`, null, { headers: { 'Idempotency-Key': key } })
+/** Refunds of a loan, newest first: [{ id, amount, status (INITIATED|SUCCESS|FAILED), utr, requested_at, completed_at }]. */
+export const listRefunds = (id) => api.get(`${base}/${id}/refunds`)
 export const reopenDay = (reason) => api.post('/admin/eod/reopen', { reason })

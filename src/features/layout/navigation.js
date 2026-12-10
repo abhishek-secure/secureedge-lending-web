@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Building2, Calculator, CalendarClock, FilePlus2, FolderKanban, Headset, Inbox, LayoutDashboard, MessagesSquare, Package, PieChart, RefreshCcw, UserCog, Users, Wallet } from 'lucide-react'
+import { BarChart3, Bot, Building2, Calculator, CalendarClock, Contact, FilePlus2, FileSearch, FolderKanban, Headset, Inbox, LayoutDashboard, MessagesSquare, Package, PieChart, RefreshCcw, ScrollText, UserCog, Users, Wallet } from 'lucide-react'
 
 /**
  * Sidebar menu. `anyOf` lists permissions; an item shows if the user has at least one.
@@ -17,6 +17,7 @@ export const NAVIGATION = [
       { to: '/los/applications', label: 'Applications', icon: FolderKanban,
         anyOf: ['LOS_APPLICATION:VIEW', 'LOS_APPLICATION:VIEW_BRANCH'] },
       { to: '/los/applications/new', label: 'New Application', icon: FilePlus2, anyOf: ['LOS_APPLICATION:CREATE'] },
+      { to: '/customers', label: 'Customers', icon: Contact, anyOf: ['CUSTOMER:VIEW'] },
     ],
   },
   {
@@ -40,6 +41,8 @@ export const NAVIGATION = [
       { to: '/admin/users', label: 'Users', icon: UserCog, anyOf: ['ADMIN_USER:VIEW'] },
       { to: '/admin/branches', label: 'Branches', icon: Building2, anyOf: ['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW'] },
       { to: '/admin/products', label: 'Products', icon: Package, anyOf: ['ADMIN_PRODUCT:VIEW'] },
+      { to: '/admin/policy-rules', label: 'Policy rules', icon: ScrollText, anyOf: ['ADMIN_POLICY:VIEW'] },
+      { to: '/admin/audit', label: 'Audit trail', icon: FileSearch, anyOf: ['AUDIT:VIEW'] },
       { to: '/admin/ai', label: 'AI settings', icon: Bot, anyOf: ['AI_CONFIG:VIEW'] },
       { to: '/admin/communication', label: 'Communication', icon: MessagesSquare, anyOf: ['COMMUNICATION:CONFIG'] },
     ],
