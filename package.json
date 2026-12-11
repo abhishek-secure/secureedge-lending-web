@@ -8,8 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "api:coverage": "node scripts/api-coverage.mjs"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fontsource/poppins": "5.1.0",

@@ -8,9 +8,9 @@ build/
 .vite/
 
 # Environment variables
-.env
-.env.*
-!.env.example
+# .env is committed (no secrets); personal/server overrides are not
+.env.local
+.env.*.local
 
 # Logs
 *.log
