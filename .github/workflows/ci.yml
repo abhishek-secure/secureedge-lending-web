@@ -1,6 +1,6 @@
 name: web-ci
 on:
-  push: { branches: [main, develop, "release/**", "hotfix/**"] }
+  push: { branches: [main, dev, "release/**", "hotfix/**"] }
   pull_request:
 
 jobs:
