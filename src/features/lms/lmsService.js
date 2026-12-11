@@ -14,7 +14,15 @@ export const eodStatus = () => api.get('/admin/eod')
 export const runEod = () => api.post('/admin/eod/run')
 
 /** A fresh key per user intent; reuse it for retries of the same intent. */
-export const newKey = (prefix) => `${prefix}-${crypto.randomUUID()}`
+/** Random UUID v4. Built from crypto.getRandomValues because crypto.randomUUID only exists on HTTPS / localhost. */
+function uuid() {
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+export const newKey = (prefix) => `${prefix}-${uuid()}`
 export const getNach = (id) => api.get(`${base}/${id}/nach`)
 export const requestReversal = (id, rid, reason) => api.post(`${base}/${id}/receipts/${rid}/reversal-request`, { reason })
 export const approveReversal = (id, rid) => api.post(`${base}/${id}/receipts/${rid}/reversal-approve`)

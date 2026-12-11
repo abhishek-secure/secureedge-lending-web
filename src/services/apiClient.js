@@ -29,12 +29,20 @@ export class ApiError extends Error {
 
 const client = axios.create({ baseURL, timeout: 30000, headers: { 'Content-Type': 'application/json' } })
 
+/**
+ * 16 hex characters for X-Trace-Id. crypto.getRandomValues works on plain HTTP too;
+ * crypto.randomUUID only exists on HTTPS / localhost and broke every call on an HTTP site.
+ */
+function traceId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 client.interceptors.request.use((config) => {
   const session = getSession()
   if (session?.accessToken && !config.skipAuth) {
     config.headers.Authorization = `Bearer ${session.accessToken}`
   }
-  config.headers['X-Trace-Id'] = crypto.randomUUID().replaceAll('-', '').slice(0, 16)
+  config.headers['X-Trace-Id'] = traceId()
   return config
 })
 
