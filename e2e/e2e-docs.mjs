@@ -50,7 +50,7 @@ try {
   const maker = await apiLogin(ctx.request, 'maker')
   const created = await ctx.request.post(`${BASE}/api/v1/los/applications`, { headers: maker, data: {
     channel: 'BRANCH', productCode: 'PL_SALARIED', branchCode: 'PAT001', requestedAmount: 400000, tenureMonths: 48,
-    purpose: 'HOME_RENOVATION', primaryApplicant: { name: 'Rohan Mehta', dob: '1985-05-20', pan: `${pick(5)}6543${pick(1)}`,
+    purpose: 'HOME_RENOVATION', primaryApplicant: { address: { line1: '12 Gandhi Maidan Road', pincode: '800001' }, name: 'Rohan Mehta', dob: '1985-05-20', pan: `${pick(5)}6543${pick(1)}`,
       mobile: '9822233344', employmentType: 'SALARIED', monthlyIncome: 90000 } } })
   const id = (await created.json()).data.applicationId
   const url = `${BASE}/los/applications/${id}`
@@ -67,9 +67,13 @@ try {
   await page.getByText('Only PDF, JPG and PNG files are accepted.').waitFor()
   ok('wrong extension blocked in the browser', true)
 
-  await uploadVia(page, row('PAN_CARD'), 'Upload', 'invoice.pdf')
-  await page.getByText('The file failed the virus scan and was not stored').waitFor({ timeout: 15000 })
-  ok('EICAR disguised as PDF blocked by antivirus', (await row('PAN_CARD').textContent()).includes('Missing'))
+  // Needs the backend's antivirus on (ClamAV). SKIP_AV=1 skips it where ANTIVIRUS_MODE=none (local laptop).
+  if (process.env.SKIP_AV) ok('EICAR check skipped (SKIP_AV=1: antivirus off on this backend)', true)
+  else {
+    await uploadVia(page, row('PAN_CARD'), 'Upload', 'invoice.pdf')
+    await page.getByText('The file failed the virus scan and was not stored').waitFor({ timeout: 15000 })
+    ok('EICAR disguised as PDF blocked by antivirus', (await row('PAN_CARD').textContent()).includes('Missing'))
+  }
 
   for (const [type, file] of [['PAN_CARD', 'pan-card.pdf'], ['ADDRESS_PROOF', 'address.pdf'],
     ['BANK_STATEMENT', 'statement.pdf'], ['SALARY_SLIP', 'slip-old.pdf']]) {

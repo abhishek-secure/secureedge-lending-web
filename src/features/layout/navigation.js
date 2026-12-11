@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Building2, Calculator, CalendarClock, ClipboardCheck, Contact, FilePlus2, FileSearch, FolderKanban, Gauge, Headset, Inbox, LayoutDashboard, ListChecks, MessagesSquare, Network, Package, PieChart, Receipt, RefreshCcw, Scale, ScrollText, UserCog, Users, Wallet } from 'lucide-react'
+import { BarChart3, Bot, Building2, Calculator, CalendarCheck, CalendarClock, ClipboardCheck, Contact, FilePlus2, FileSearch, FolderKanban, Gauge, Headset, Inbox, LayoutDashboard, ListChecks, MapPin, MessagesSquare, Network, Package, Percent, PieChart, Receipt, RefreshCcw, Scale, ScrollText, UserCog, Users, Wallet } from 'lucide-react'
 
 /**
  * Sidebar menu. `anyOf` lists permissions; an item shows if the user has at least one.
@@ -33,14 +33,19 @@ export const NAVIGATION = [
   },
   {
     section: 'Reports',
-    items: [{ to: '/reports', label: 'Reports', icon: BarChart3, anyOf: ['REPORT:MIS', 'REPORT:REGULATORY', 'AUDIT:VIEW'] }],
+    items: [
+      { to: '/reports', label: 'Reports', icon: BarChart3, end: true, anyOf: ['REPORT:MIS', 'REPORT:REGULATORY', 'AUDIT:VIEW'] },
+      { to: '/reports/month-end', label: 'Month-end & returns', icon: CalendarCheck, anyOf: ['REPORT:MIS', 'REPORT:REGULATORY'] },
+    ],
   },
   {
     section: 'Administration',
     items: [
       { to: '/admin/users', label: 'Users', icon: UserCog, anyOf: ['ADMIN_USER:VIEW'] },
       { to: '/admin/branches', label: 'Branches', icon: Building2, anyOf: ['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW'] },
+      { to: '/admin/pincode-ifsc', label: 'Pincode & IFSC', icon: MapPin, anyOf: ['ADMIN_MASTERS:MANAGE'] },
       { to: '/admin/products', label: 'Products', icon: Package, anyOf: ['ADMIN_PRODUCT:VIEW'] },
+      { to: '/admin/benchmark-rates', label: 'Benchmark rates', icon: Percent, anyOf: ['ADMIN_BENCHMARK:VIEW'] },
       { to: '/admin/charge-types', label: 'Charge types', icon: Receipt, anyOf: ['ADMIN_PRODUCT:VIEW'] },
       { to: '/admin/document-checklist', label: 'Document checklist', icon: ListChecks, anyOf: ['ADMIN_PRODUCT:VIEW'] },
       { to: '/admin/policy-rules', label: 'Policy rules', icon: ScrollText, anyOf: ['ADMIN_POLICY:VIEW'] },

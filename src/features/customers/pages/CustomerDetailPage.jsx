@@ -10,6 +10,7 @@ import { useAsync } from '../../../hooks/useAsync'
 import { formatDate, formatInr, humanize } from '../../../services/format'
 import LoanStatusBadge from '../../lms/components/LoanStatusBadge'
 import StatusBadge from '../../los/applications/components/StatusBadge'
+import AddressesCard from '../components/AddressesCard'
 import { findCustomerApplications, findCustomerLoans, getCustomer } from '../services/customerService'
 
 function Field({ label, children, mono }) {
@@ -56,6 +57,8 @@ function CustomerDetailPage() {
         </dl>
         <p className="mt-4 text-[11.5px] text-brand-dim">PAN, mobile and email are masked. Full values are only used inside the application journey.</p>
       </Card>
+
+      <AddressesCard customerId={c.id} />
 
       {canSeeApps && (
         <Card title="Applications" className="mt-5" bodyClassName="p-0">

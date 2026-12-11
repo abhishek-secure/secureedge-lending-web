@@ -16,7 +16,7 @@ async function createSubmitted(request) {
   const headers = { Authorization: `Bearer ${token}` }
   const created = await request.post(`${BASE}/api/v1/los/applications`, { headers, data: {
     channel: 'BRANCH', productCode: 'PL_SALARIED', branchCode: 'PAT001', requestedAmount: 250000, tenureMonths: 24,
-    purpose: 'EDUCATION', primaryApplicant: { name: 'Kavita Sharma', dob: '1988-11-02', pan: `${pick(5)}4567${pick(1)}`,
+    purpose: 'EDUCATION', primaryApplicant: { address: { line1: '12 Gandhi Maidan Road', pincode: '800001' }, name: 'Kavita Sharma', dob: '1988-11-02', pan: `${pick(5)}4567${pick(1)}`,
       mobile: '9811122233', employmentType: 'SALARIED', monthlyIncome: 72000 } } })
   const id = (await created.json()).data.applicationId
   await request.post(`${BASE}/api/v1/los/applications/${id}/submit`, { headers })
@@ -54,8 +54,8 @@ try {
   const pd = page.getByTestId('kyc-PRIMARY-PENNY_DROP')
   await pd.getByRole('button', { name: 'Run' }).click()
   await page.locator('#f-accountNumber').fill('3021004501111')
-  await page.locator('#f-ifsc').fill('sbin0004567')
-  ok('IFSC upper-cased as typed', (await page.locator('#f-ifsc').inputValue()) === 'SBIN0004567')
+  await page.locator('#f-ifsc').fill('sbin0001234')
+  ok('IFSC upper-cased as typed', (await page.locator('#f-ifsc').inputValue()) === 'SBIN0001234')
   await page.getByRole('button', { name: 'Run check' }).click()
   await pd.getByText('Needs review').waitFor()
   ok('penny drop partial name -> Needs review', true)

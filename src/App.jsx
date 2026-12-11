@@ -17,6 +17,7 @@ import NachResponsesPage from './features/lms/pages/NachResponsesPage'
 import AssetQualityPage from './features/lms/pages/AssetQualityPage'
 import CaseListPage from './features/collections/CaseListPage'
 import ReportsPage from './features/reports/ReportsPage'
+import MonthEndPage from './features/reports/MonthEndPage'
 import AiSettingsPage from './features/ai/AiSettingsPage'
 import CommunicationSettingsPage from './features/communication/CommunicationSettingsPage'
 import CaseDetailPage from './features/collections/CaseDetailPage'
@@ -29,6 +30,8 @@ import ChargeTypesPage from './features/admin/charges/pages/ChargeTypesPage'
 import ChecklistPage from './features/admin/checklist/pages/ChecklistPage'
 import ScorecardPage from './features/admin/scorecards/pages/ScorecardPage'
 import LegalClausesPage from './features/admin/legal/pages/LegalClausesPage'
+import BenchmarkRatesPage from './features/admin/benchmarks/pages/BenchmarkRatesPage'
+import GeoMastersPage from './features/admin/geo/pages/GeoMastersPage'
 import ConfigChangesPage from './features/admin/configChanges/pages/ConfigChangesPage'
 import DelegationMatrixPage from './features/admin/delegation/pages/DelegationMatrixPage'
 import CustomerSearchPage from './features/customers/pages/CustomerSearchPage'
@@ -62,6 +65,7 @@ function App() {
         <Route path="lms/collections/cases/:id" element={<CaseDetailPage />} />
         <Route path="admin/eod" element={<EodPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports/month-end" element={<RequireAuth anyOf={['REPORT:MIS', 'REPORT:REGULATORY']}><MonthEndPage /></RequireAuth>} />
         <Route path="admin/users" element={<RequireAuth anyOf={['ADMIN_USER:VIEW']}><UserListPage /></RequireAuth>} />
         <Route path="admin/branches" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE', 'ADMIN_USER:VIEW']}><BranchListPage /></RequireAuth>} />
         <Route path="admin/products" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ProductListPage /></RequireAuth>} />
@@ -70,6 +74,8 @@ function App() {
         <Route path="admin/charge-types" element={<RequireAuth anyOf={['ADMIN_PRODUCT:VIEW']}><ChargeTypesPage /></RequireAuth>} />
         <Route path="admin/scorecards" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><ScorecardPage /></RequireAuth>} />
         <Route path="admin/legal-clauses" element={<RequireAuth anyOf={['ADMIN_LEGAL:VIEW']}><LegalClausesPage /></RequireAuth>} />
+        <Route path="admin/benchmark-rates" element={<RequireAuth anyOf={['ADMIN_BENCHMARK:VIEW']}><BenchmarkRatesPage /></RequireAuth>} />
+        <Route path="admin/pincode-ifsc" element={<RequireAuth anyOf={['ADMIN_MASTERS:MANAGE']}><GeoMastersPage /></RequireAuth>} />
         <Route path="admin/delegation-matrix" element={<RequireAuth anyOf={['ADMIN_POLICY:VIEW']}><DelegationMatrixPage /></RequireAuth>} />
         <Route path="admin/config-changes" element={<RequireAuth anyOf={['ADMIN_CONFIG:VIEW']}><ConfigChangesPage /></RequireAuth>} />
         <Route path="admin/audit" element={<RequireAuth anyOf={['AUDIT:VIEW']}><AuditTrailPage /></RequireAuth>} />

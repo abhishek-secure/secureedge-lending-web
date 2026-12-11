@@ -1,4 +1,4 @@
-import { CheckCircle2, Play, RotateCw, ShieldCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, FileSearch, Fingerprint, Play, RotateCw, ShieldCheck, Upload, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import FormField from '../../../../components/forms/FormField'
 import Alert from '../../../../components/ui/Alert'
@@ -6,12 +6,16 @@ import Button from '../../../../components/ui/Button'
 import Card from '../../../../components/ui/Card'
 import Loader from '../../../../components/ui/Loader'
 import Modal from '../../../../components/ui/Modal'
+import { useAuth } from '../../../../context/AuthContext'
 import { useAsync } from '../../../../hooks/useAsync'
 import { formatDateTime, humanize } from '../../../../services/format'
 import { getMaster } from '../../applications/services/referenceDataService'
 import { checkLabel, NEEDS_BANK, OWN_FLOW, stateMeta } from '../constants/checks'
 import { completeKyc, decideCheck, getKyc, rejectAtKyc, runCheck } from '../services/kycService'
+import AadhaarOtpModal from './AadhaarOtpModal'
 import BankDetailsModal from './BankDetailsModal'
+import ChequeOcrModal from './ChequeOcrModal'
+import CkycModal from './CkycModal'
 import ReviewModal from './ReviewModal'
 
 /**
@@ -20,7 +24,9 @@ import ReviewModal from './ReviewModal'
  * `onStageChange` is called after Complete / Reject so the page reloads the application.
  */
 function KycPanel({ applicationId, onStageChange }) {
+  const { can } = useAuth()
   const kyc = useAsync(() => getKyc(applicationId), [applicationId])
+  const [flow, setFlow] = useState(null) // { kind: AADHAAR_OTP | CHEQUE_OCR | CKYC, applicant }
   const [bankTarget, setBankTarget] = useState(null)
   const [reviewTarget, setReviewTarget] = useState(null)
   const [dialog, setDialog] = useState(null) // 'complete' | 'reject'
@@ -56,6 +62,8 @@ function KycPanel({ applicationId, onStageChange }) {
   }
 
   const { actions } = data
+  /** OTP / upload flows hand back the refreshed summary (null = reload it). */
+  const refresh = (summary) => (summary ? kyc.setData(summary) : reload())
   return (
     <Card title={<span className="flex items-center gap-2"><ShieldCheck size={18} className="text-brand-red" />KYC &amp; verification</span>}
       actions={data.kycStage && <>
@@ -103,8 +111,14 @@ function KycPanel({ applicationId, onStageChange }) {
                     {actions.canDecide && l?.overridable && (
                       <Button size="sm" variant="blue" onClick={() => setReviewTarget({ applicant: a, check: c })}>Review</Button>
                     )}
-                    {actions.canRun && c.state !== 'PASSED' && OWN_FLOW.has(c.checkType) && (
-                      <span className="text-[11.5px] text-brand-dim">Own flow, coming soon</span>
+                    {c.checkType === 'CKYC' && l && (
+                      <Button size="sm" variant="ghost" icon={FileSearch} onClick={() => setFlow({ kind: 'CKYC', applicant: a })}>CKYC record</Button>
+                    )}
+                    {actions.canRun && c.state !== 'PASSED' && c.checkType === 'AADHAAR_OTP' && (
+                      <Button size="sm" variant="secondary" icon={Fingerprint} onClick={() => setFlow({ kind: 'AADHAAR_OTP', applicant: a })}>{l ? 'Verify again' : 'Verify with OTP'}</Button>
+                    )}
+                    {actions.canRun && c.state !== 'PASSED' && c.checkType === 'CHEQUE_OCR' && (
+                      <Button size="sm" variant="secondary" icon={Upload} onClick={() => setFlow({ kind: 'CHEQUE_OCR', applicant: a })}>{l ? 'Upload again' : 'Upload cheque'}</Button>
                     )}
                     {actions.canRun && c.state !== 'PASSED' && !OWN_FLOW.has(c.checkType) && (
                       <Button size="sm" variant="secondary" icon={l ? RotateCw : Play} loading={running === key} onClick={() => run(a, c)}>
@@ -119,6 +133,10 @@ function KycPanel({ applicationId, onStageChange }) {
         </section>
       ))}
 
+      {flow?.kind === 'AADHAAR_OTP' && <AadhaarOtpModal applicationId={applicationId} applicant={flow.applicant} onClose={() => setFlow(null)} onSummary={refresh} />}
+      {flow?.kind === 'CHEQUE_OCR' && <ChequeOcrModal applicationId={applicationId} applicant={flow.applicant} onClose={() => setFlow(null)} onSummary={refresh} />}
+      {flow?.kind === 'CKYC' && <CkycModal applicationId={applicationId} applicant={flow.applicant} canRun={data.kycStage && actions.canRun}
+        canUseAddress={can('LOS_KYC:RUN')} onClose={() => setFlow(null)} onSummary={refresh} />}
       <BankDetailsModal open={Boolean(bankTarget)} checkType={bankTarget?.check.checkType} applicantName={bankTarget?.applicant.name}
         onClose={() => setBankTarget(null)}
         onSubmit={(body) => act(() => runCheck(applicationId, bankTarget.check.checkType, { applicantId: bankTarget.applicant.applicantId, ...body }),

@@ -1,3 +1,4 @@
+// Address added for backend LOS-114 (primary applicant's current address required at submit).
 // Shared helpers for the browser suites: API setup through the LOS stages (dev seed users).
 export const BASE = process.env.BASE_URL ?? 'http://localhost:5173'
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -26,7 +27,7 @@ export async function toUnderwriting(request, { name, digits, amount = 300000, t
   const analyst = await token(request, 'analyst')
   const id = (await json(request.post(api(''), { headers: maker, data: {
     channel: 'BRANCH', productCode: 'PL_SALARIED', branchCode: 'PAT001', requestedAmount: amount, tenureMonths: tenure,
-    purpose: 'MEDICAL', primaryApplicant: { name, dob, pan: pan(digits), mobile: '9833344455', employmentType: 'SALARIED', monthlyIncome: income } } }))).data.applicationId
+    purpose: 'MEDICAL', primaryApplicant: { address: { line1: '12 Gandhi Maidan Road', pincode: '800001' }, name, dob, pan: pan(digits), mobile: '9833344455', employmentType: 'SALARIED', monthlyIncome: income } } }))).data.applicationId
   await request.post(api(`/${id}/submit`), { headers: maker })
   const primary = (await json(request.get(api(`/${id}`), { headers: maker }))).data.applicants[0].id
   for (let i = 0; i < 40; i++) {

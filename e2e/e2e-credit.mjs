@@ -22,7 +22,7 @@ async function toCreditAssessment(request) {
   const api = (p) => `${BASE}/api/v1/los/applications${p}`
   const id = (await (await request.post(api(''), { headers: maker, data: {
     channel: 'BRANCH', productCode: 'PL_SALARIED', branchCode: 'PAT001', requestedAmount: 300000, tenureMonths: 36,
-    purpose: 'MEDICAL', primaryApplicant: { name: 'Sunita Rao', dob: '1987-07-07', pan: `${pick(5)}4321${pick(1)}`,
+    purpose: 'MEDICAL', primaryApplicant: { address: { line1: '12 Gandhi Maidan Road', pincode: '800001' }, name: 'Sunita Rao', dob: '1987-07-07', pan: `${pick(5)}4321${pick(1)}`,
       mobile: '9833344455', employmentType: 'SALARIED', monthlyIncome: 80000 } } })).json()).data.applicationId
   await request.post(api(`/${id}/submit`), { headers: maker })
   const primary = (await (await request.get(api(`/${id}`), { headers: maker })).json()).data.applicants[0].id
@@ -104,7 +104,7 @@ try {
   await page.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
   await page.getByText('Sent to underwriting.').waitFor()
   ok('status Underwriting', await page.locator('h1').getByText('Underwriting', { exact: true }).isVisible())
-  await page.getByText(/Read-only: the application is underwriting/).waitFor()
+  await page.getByText(/Read-only: the application is underwriting/).first().waitFor()
   ok('credit panel read-only after hand-off', (await page.getByRole('button', { name: /Re-run|Pull bureau|Exclude/ }).count()) === 0)
 } catch (e) {
   results.push('  FAIL exception: ' + e.message.split('\n')[0])

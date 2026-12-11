@@ -55,6 +55,11 @@ try {
   await page.locator('#f-primaryApplicant-mobile').fill('9812345678')
   await page.locator('#f-primaryApplicant-employmentType').selectOption('SALARIED')
   await page.locator('#f-primaryApplicant-monthlyIncome').fill('65000')
+  // current address of the primary applicant: required since backend LOS-114
+  await page.locator('#f-primaryApplicant-address-line1').fill('12 Gandhi Maidan Road')
+  await page.locator('#f-primaryApplicant-address-pincode').fill('800001')
+  await page.getByText(/Patna, Bihar/).first().waitFor({ timeout: 5000 })
+  ok('pincode filled city and state from the master', true)
   await page.getByRole('button', { name: 'Save draft' }).click()
   await page.getByText('Invalid PAN format').waitFor({ timeout: 5000 })
   ok('server validation error shown under PAN field', true)

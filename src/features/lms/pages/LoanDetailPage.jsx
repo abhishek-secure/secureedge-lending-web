@@ -16,10 +16,14 @@ import ServicingCard from '../components/ServicingCard'
 import ClosurePanel from '../components/ClosurePanel'
 import CreditActionsCard from '../components/CreditActionsCard'
 import CommunicationTab from '../../communication/CommunicationTab'
+import ChargesTab from '../charges/ChargesTab'
+import DocumentIssuesTab from '../charges/DocumentIssuesTab'
+import RateDueDateTab from '../servicing/RateDueDateTab'
+import RecomputeTab from '../servicing/RecomputeTab'
 import { loanDocument } from '../../reports/reportService'
 import { approveReversal, getLedger, getLoan, getModifications, getNach, getReceipts, getSchedule, newKey, postReceipt, requestDisbursal, requestReversal } from '../lmsService'
 
-const TABS = ['Schedule', 'Receipts', 'NACH', 'Statement', 'Modifications', 'Disbursals', 'DPD history', 'Communication']
+const TABS = ['Schedule', 'Receipts', 'Charges', 'Rate & due date', 'NACH', 'Statement', 'Modifications', 'Recompute', 'Documents issued', 'Disbursals', 'DPD history', 'Communication']
 
 /** Loan 360 (Blueprint 9.3 GET /loan-accounts/{id}): balances, dues, disbursal, receipts, schedule, ledger. */
 function LoanDetailPage() {
@@ -68,7 +72,11 @@ function LoanDetailPage() {
         </div>
         {tab === 'Schedule' && <ScheduleTab id={l.id} key={`s-${loan.data.balances.principalOutstanding}`} />}
         {tab === 'Receipts' && <ReceiptsTab id={l.id} onChange={reload} />}
+        {tab === 'Charges' && <ChargesTab loan={l} onChange={() => reload()} />}
+        {tab === 'Rate & due date' && <RateDueDateTab loan={l} onChange={() => reload()} />}
         {tab === 'NACH' && <NachTab id={l.id} />}
+        {tab === 'Recompute' && <RecomputeTab loan={l} onChange={() => reload()} />}
+        {tab === 'Documents issued' && <DocumentIssuesTab loan={l} onChange={() => reload()} />}
         {tab === 'Statement' && <LedgerTab id={l.id} />}
         {tab === 'Modifications' && <ModificationsTab id={l.id} />}
         {tab === 'Disbursals' && <SimpleTable rows={disbursals} cols={['tranche_no', 'amount', 'mode', 'status', 'utr', 'value_date', 'failure_reason']} />}

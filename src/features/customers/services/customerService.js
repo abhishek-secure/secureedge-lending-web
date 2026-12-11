@@ -9,6 +9,24 @@ import { getApplication, searchApplications } from '../../los/applications/servi
 export const searchCustomers = ({ pan, mobile }) => api.post('/customers/search', { pan: pan || null, mobile: mobile || null })
 export const getCustomer = (id) => api.get(`/customers/${id}`)
 
+/** [{ id, type CURRENT|PERMANENT|OFFICE, line1, line2, landmark, pincode, city, district, stateCode, stateName, communication, updatedAt }] */
+export const listAddresses = (customerId) => api.get(`/customers/${customerId}/addresses`)
+/**
+ * Adds or changes one address type; city / state come from the pincode master (must be active, ADDR-102).
+ * body: { line1 (3-200), line2, landmark, pincode, reason } - reason required when changing (ADDR-106).
+ * Refused while a signed document carrying the address is in progress (ADDR-104).
+ */
+export const saveAddress = (customerId, type, body) => api.put(`/customers/${customerId}/addresses/${type}`, body)
+/** Letters and notices go to this address from now on. */
+export const setCommunicationAddress = (customerId, type) => api.post(`/customers/${customerId}/addresses/${type}/communication`)
+
+export const ADDRESS_TYPES = [
+  { code: 'CURRENT', label: 'Current address' },
+  { code: 'PERMANENT', label: 'Permanent address' },
+  { code: 'OFFICE', label: 'Office address' },
+]
+export const ADDRESS_REASON_MAX = 300
+
 export const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/
 export const MOBILE_PATTERN = /^[6-9][0-9]{9}$/
 
